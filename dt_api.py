@@ -26,6 +26,7 @@ def dt_api_read_config():
         f = open(path, "w")
         f.write("[Dependency_Track_Server_Host]\n")
         f.write("host_name = <replace with server hosting Dependency Track>\n")
+        f.write("host_port = <replace with host port used by the Dependency Track API backend\n")
         f.write("api_key = <replace with the Administrator Team API Key value>\n")
         f.close()
         exit(1)
@@ -36,11 +37,13 @@ def dt_api_read_config():
     # Access values from the configuration file
     host_name = config.get('Dependency_Track_Server_Host', 'host_name')
     api_key = config.get('Dependency_Track_Server_Host', 'api_key')
+    host_port = config.get('Dependency_Track_Server_Host', 'host_port')
 
     # Return a dictionary with the retrieved values
     config_values = {
         'host_name': host_name,
         'api_key': api_key,
+        'host_port': host_port,
     }
     return config_values
 
@@ -53,6 +56,7 @@ def dt_api_read_config():
 config_data = dt_api_read_config()
 dt_api_host_name = config_data['host_name']
 dt_api_key = config_data['api_key']
+dt_api_host_port = config_data['host_port']
 
 parser = argparse.ArgumentParser(description="<product name> <product version>")
 parser.add_argument("product_name", type=str)
@@ -63,7 +67,8 @@ print(args.product_name)
 print(args.product_version)
 
 # Be certain that the following url does not end with a forward slash "/'
-url = "http://" + str(dt_api_host_name) + ":8081"
+url = "http://" + str(dt_api_host_name) + ":" + str(dt_api_host_port)
+print("URL is: ", url, dt_api_key)
 
 try:
     # creates the required connection to Dependency track

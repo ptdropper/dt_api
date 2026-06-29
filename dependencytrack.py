@@ -111,6 +111,7 @@ class DependencyTrack(Projects, Components, Licenses):
         :rtype: dict
         :raises DependencyTrackApiError: if the REST call failed
         """
+        # print("API query: ", str(self.api) + f"/project/?searchText={query}" + str(self.paginated_param_payload ))
         response = self.session.get(self.api + f"/project/?searchText={query}", params=self.paginated_param_payload)
         # print("------")
         # print("self.api " + self.api)
