@@ -21,7 +21,7 @@ def dt_api_read_config():
     """
     path = 'config.ini'
     isExist = os.path.isfile(path)
-    if (isExist == False):
+    if isExist == False:
         print('Creating config.ini with default content, please edit the file to add values.')
         f = open(path, "w")
         f.write("[Dependency_Track_Server_Host]\n")
@@ -81,21 +81,19 @@ except:
     exit(-1)
 
 try:
-    response = []
+    # response = []
     response = dt.search_project(args.product_name)
 except dependencytrack.DependencyTrackApiError:
     print("Cannot find project doing a search on the name provided.")
     exit(-2)
 
 prod_uuid = 0
-x = len(response)
-if len == 0:
+
+if len(response) == 0:
     print("Nothing found for this search ")
     exit(-3)
 
-for x in range(x):
-    response_dict = {}
-    response_dict = dict(response.pop())
+for response_dict in response:
     prod_version = str(args.product_version)
     found_version = str(response_dict["version"])
     if prod_version == found_version:

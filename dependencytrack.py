@@ -37,6 +37,7 @@ class DependencyTrack(Projects, Components, Licenses):
     """
 
     def __init__(self, url, api_key):
+        super().__init__()
         self.host = url
         self.api_key = api_key
 
