@@ -25,8 +25,10 @@ def dt_api_read_config():
         print('Creating config.ini with default content, please edit the file to add values.')
         f = open(path, "w")
         f.write("[Dependency_Track_Server_Host]\n")
-        f.write("host_name = <replace with server hosting Dependency Track>\n")
-        f.write("api_key = <replace with the Administrator Team API Key value>\n")
+        f.write("host_name = <replace with server hosting Dependency Track >\n")
+        f.write("api_key   = <replace with the Administrator Team API Key value >\n")
+        f.write("host_port = <replace with the Dependency Track frontend port number (the fronted) >\n")
+        f.write("api_port  = <replace with the Dependency Track API port number (the apiserver) > \n")
         f.close()
         exit(1)
     # Create a ConfigParser object
@@ -35,12 +37,16 @@ def dt_api_read_config():
 
     # Access values from the configuration file
     host_name = config.get('Dependency_Track_Server_Host', 'host_name')
-    api_key = config.get('Dependency_Track_Server_Host', 'api_key')
+    api_key   = config.get('Dependency_Track_Server_Host', 'api_key')
+    host_port = config.get('Dependency_Track_Server_Host', 'host_port')
+    api_port  = config.get('Dependency_Track_Server_Host', 'api_port')
 
     # Return a dictionary with the retrieved values
     config_values = {
         'host_name': host_name,
-        'api_key': api_key,
+        'api_key'  : api_key,
+        'host_port': host_port,
+        'api_port' : api_port,
     }
     return config_values
 
@@ -52,7 +58,9 @@ def dt_api_read_config():
 
 config_data = dt_api_read_config()
 dt_api_host_name = config_data['host_name']
+dt_api_host_port = config_data['host_port']
 dt_api_key = config_data['api_key']
+dt_api_port = config_data['api_port']
 
 parser = argparse.ArgumentParser(description="<product name> <product version>")
 parser.add_argument("product_name", type=str)
@@ -63,7 +71,7 @@ print(args.product_name)
 print(args.product_version)
 
 # Be certain that the following url does not end with a forward slash "/'
-url = "http://" + str(dt_api_host_name) + ":8081"
+url = "http://" + str(dt_api_host_name) + ":" + str(dt_api_port)  # ":8085"
 
 try:
     # creates the required connection to Dependency track
