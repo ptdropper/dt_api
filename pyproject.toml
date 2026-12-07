@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dt-api"
+version = "0.1.0"
+description = "Dependency Track Reporting API for VDR and policy violation reports."
+readme = "README.md"
+requires-python = ">=3.14"
+license = { file = "LICENSE" }
+authors = [
+    { name = "dt_api contributors" }
+]
+keywords = [
+    "dependency-track",
+    "dependencytrack",
+    "vdr",
+    "policy-violations",
+    "reporting",
+    "api"
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: Other/Proprietary License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Software Development :: Libraries :: Python Modules"
+]
+dependencies = [
+    "requests>=2.32"
+]
+
+[project.urls]
+Homepage = "https://github.com/replace-with-your-org/dt_api"
+Repository = "https://github.com/replace-with-your-org/dt_api"
+Issues = "https://github.com/replace-with-your-org/dt_api/issues"
+
+[project.scripts]
+dt-api = "dt_api:main"
+
+[tool.setuptools]
+py-modules = [
+    "components",
+    "dependencytrack",
+    "dt_api",
+    "exceptions",
+    "licenses",
+    "projects"
+]
+
+[tool.setuptools.package-data]
+"*" = [
+    "README.md",
+    "LICENSE"
+]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "."
+]
+testpaths = [
+    "tests"
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "B",
+    "I",
+    "UP",
+    "SIM",
+    "C4",
+    "ARG"
+]
+ignore = []
+
+[tool.black]
+line-length = 100
+target-version = ["py314"]
+
+[tool.mypy]
+python_version = "3.14"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true

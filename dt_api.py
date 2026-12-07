@@ -103,3 +103,9 @@ for response_dict in response:
 
 dt.get_project_vdr(prod_uuid, args.product_name, args.product_version)
 dt.get_product_policy_violations(prod_uuid, args.product_name, args.product_version)
+
+def main():
+    ...
+
+if __name__ == "__main__":
+    main()
