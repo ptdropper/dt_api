@@ -76,12 +76,11 @@ url = "http://" + str(dt_api_host_name) + ":" + str(dt_api_port)  # ":8085"
 try:
     # creates the required connection to Dependency track
     dt = dependencytrack.DependencyTrack(url, dt_api_key)
-except:
+except dependencytrack.DependencyTrackApiError:
     print("Cannot connect to server.")
     exit(-1)
 
 try:
-    # response = []
     response = dt.search_project(args.product_name)
 except dependencytrack.DependencyTrackApiError:
     print("Cannot find project doing a search on the name provided.")
