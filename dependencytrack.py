@@ -1,3 +1,5 @@
+"""Dependency-Track API client."""
+
 # Copyright 2020 Alvin Chen sonoma001@gmail.com
 # SPDX-License-Identifier: GPL-2.0+
 
@@ -15,25 +17,15 @@ logger.setLevel(logging.DEBUG)
 
 
 class DependencyTrack(Projects, Components, Licenses):
-    """Main DependencyTrack API class
+    """Main Dependency-Track API class.
 
-    Manipulation against a running DependencyTrack instance is performed using an API key.
+    Manipulation against a running Dependency-Track instance is performed using
+    an API key.
 
-    :Example:
-
-    from old.dependencytrack import DependencyTrack
-    dt = DependencyTrack(url, api_key)
-
-    .. note::
-        
-        The class instantiation exits if the session with the DependencyTrack server
-        can't be established
-
-    :param url: URL of the DependencyTrack instance
-    :param api_key: The API key generated using the DependencyTrack UI
+    :param url: URL of the Dependency-Track instance
+    :param api_key: The API key generated using the Dependency-Track UI
     :type url: str
     :type api_key: str
-    :raises AuthenticationError: if the api_key couldn't be found
     """
 
     def __init__(self, url, api_key):
@@ -43,124 +35,125 @@ class DependencyTrack(Projects, Components, Licenses):
 
         self.api = self.host + "/api/v1"
         self.session = requests.Session()
-        self.session.headers.update({"X-Api-Key": f"{self.api_key}", "X-Total-Count": '5aa0'})
-        """
-        Most APIs are paginated so if you have more than 100 results you’ll need to page through them.
-        X-Total-Count header seems no use to increase the number of result.
-        TODO using parameter is my workround for now. Guess 10000 will fit for most of situation.
-        """
-        self.paginated_param_payload = {'pageSize': "10000", 'pageNumber': "1"}
+        self.session.headers.update(
+            {
+                "X-Api-Key": self.api_key,
+                "X-Total-Count": "5aa0",
+            }
+        )
+
+        # Most APIs are paginated. If there are more than 100 results, paging is
+        # required. Use a high page size for this reporting tool.
+        self.paginated_param_payload = {
+            "pageSize": "10000",
+            "pageNumber": "1",
+        }
 
         logger.info(
-            f"DependencyTrack instance against {self.host} using {self.api}"
+            "DependencyTrack instance against %s using %s",
+            self.host,
+            self.api,
         )
 
     def close(self):
+        """Close the underlying HTTP session."""
         self.session.close()
 
     def search(self, query):
-        """Search from the server
-    
+        """Search from the server.
+
         API endpoint: GET /search/{query}
-        
-        :Example:
-        dt.search('dnsmasq-2.78')['results']['component']
-        
+
         :return: the search result
-        :rtype: dict {'license': [], 'project': [], 'component': [], 'vulnerability': []}
+        :rtype: dict
         :raises DependencyTrackApiError: if the REST call failed
         """
-        response = self.session.get(self.api + f"/search/{query}", params=self.paginated_param_payload)
+        response = self.session.get(
+            self.api + f"/search/{query}",
+            params=self.paginated_param_payload,
+        )
 
-        print("response" + response.text)
-        print("search " + self.api + f"/search/{query}")
+        logger.debug("Search response: %s", response.text)
+        logger.debug("Search URL: %s/search/%s", self.api, query)
 
         if response.status_code == 200:
-            return response.json()['results']
-        else:
-            description = f"Error while searching"
-            raise DependencyTrackApiError(description, response)
+            return response.json()["results"]
+
+        description = "Error while searching"
+        raise DependencyTrackApiError(description, response)
 
     def search_component(self, query):
-        """Search component from the server
-    
+        """Search components from the server.
+
         API endpoint: GET /component/?searchText={query}
-        
-        :Example:
-        dt.search_component('dnsmasq-2.78')
-        
+
         :return: the search result
         :rtype: dict
         :raises DependencyTrackApiError: if the REST call failed
         """
-        response = self.session.get(self.api + f"/component/?searchText={query}", params=self.paginated_param_payload)
+        response = self.session.get(
+            self.api + f"/component/?searchText={query}",
+            params=self.paginated_param_payload,
+        )
         if response.status_code == 200:
             return response.json()
-        else:
-            description = f"Error while component searching"
-            raise DependencyTrackApiError(description, response)
+
+        description = "Error while searching components"
+        raise DependencyTrackApiError(description, response)
 
     def search_project(self, query):
-        """Search project from the server
-    
+        """Search projects from the server.
+
         API endpoint: GET /project/?searchText={query}
-        
-        :Example:
-        dt.search_project('my project')['results']['component']
-        
+
         :return: the search result
         :rtype: dict
         :raises DependencyTrackApiError: if the REST call failed
         """
-        response = self.session.get(self.api + f"/project/?searchText={query}", params=self.paginated_param_payload)
-        # print("------")
-        # print("self.api " + self.api)
-        # print("status code ")
-        # print(response.status_code)
-        # print("response text")
-        # print(response.text)
-        # print("------")
+        response = self.session.get(
+            self.api + f"/project/?searchText={query}",
+            params=self.paginated_param_payload,
+        )
         if response.status_code == 200:
             return response.json()
-        else:
-            description = f"Error while project searching"
-            raise DependencyTrackApiError(description, response)
+
+        description = "Error while searching projects"
+        raise DependencyTrackApiError(description, response)
 
     def search_vulnerability(self, query):
-        """Search vulnerability from the server
-    
+        """Search vulnerabilities from the server.
+
         API endpoint: GET /vulnerability/?searchText={query}
-        
-        :Example:
-        dt.search_vulnerability('my vulnerability')
-        
+
         :return: the search result
         :rtype: dict
         :raises DependencyTrackApiError: if the REST call failed
         """
-        response = self.session.get(self.api + f"/vulnerability/?searchText={query}",
-                                    params=self.paginated_param_payload)
+        response = self.session.get(
+            self.api + f"/vulnerability/?searchText={query}",
+            params=self.paginated_param_payload,
+        )
         if response.status_code == 200:
             return response.json()
-        else:
-            description = f"Error while vulnerability searching"
-            raise DependencyTrackApiError(description, response)
+
+        description = "Error while searching vulnerabilities"
+        raise DependencyTrackApiError(description, response)
 
     def search_license(self, query):
-        """Search license from the server
-    
+        """Search licenses from the server.
+
         API endpoint: GET /license/?searchText={query}
-        
-        :Example:
-        dt.search_license('my license')
-        
+
         :return: the search result
         :rtype: dict
         :raises DependencyTrackApiError: if the REST call failed
         """
-        response = self.session.get(self.api + f"/license/?searchText={query}", params=self.paginated_param_payload)
+        response = self.session.get(
+            self.api + f"/license/?searchText={query}",
+            params=self.paginated_param_payload,
+        )
         if response.status_code == 200:
             return response.json()
-        else:
-            description = f"Error while license searching"
-            raise DependencyTrackApiError(description, response)
+
+        description = "Error while searching licenses"
+        raise DependencyTrackApiError(description, response)

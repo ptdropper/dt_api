@@ -1,3 +1,5 @@
+"""Dependency-Track license endpoint helpers."""
+
 # Copyright 2020 Alvin Chen sonoma001@gmail.com
 # SPDX-License-Identifier: GPL-2.0+
 
@@ -23,11 +25,9 @@ class Licenses:
         response = self.session.get(self.api + "/license", params=self.paginated_param_payload)
         if response.status_code == 200:
             return response.json()
-        else:
-            description = f"Unable to get a list of components"
-            raise DependencyTrackApiError(description, response)
-            return None
-            
+        description = f"Unable to get a list of components"
+        raise DependencyTrackApiError(description, response)
+
     def list_concise_licenses(self):
         """List all concise licenses
 
@@ -37,13 +37,13 @@ class Licenses:
         :rtype: list()
         :raises DependencyTrackApiError: if the REST call failed
         """
-        response = self.session.get(self.api + "/license/concise", params=self.paginated_param_payload)
+        response = self.session.get(self.api + "/license/concise",
+                                    params=self.paginated_param_payload)
         if response.status_code == 200:
             return response.json()
-        else:
-            description = f"Unable to get a list of components"
-            raise DependencyTrackApiError(description, response)
-            return None
+
+        description = f"Unable to get a list of components"
+        raise DependencyTrackApiError(description, response)
 
     def get_license(self, licenseId):
         """Get details of license.
@@ -59,7 +59,6 @@ class Licenses:
         response = self.session.get(self.api + f"/license/{licenseId}")
         if response.status_code == 200:
             return response.json()
-        else:
-            description = f"Error while getting license {licenseId}"
-            raise DependencyTrackApiError(description, response)
+        description = f"Error while getting license {licenseId}"
+        raise DependencyTrackApiError(description, response)
 
